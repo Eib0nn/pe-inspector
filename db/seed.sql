@@ -11,4 +11,4 @@ VALUES
   (1, 1, 'Exemplo: programa de console', 'Análise de exemplo do seed', 'exemplo.exe',
    '0000000000000000000000000000000000000000000000000000000000000001', 54272,
    'x64', 'PE32+', 'EXE', 'Console', '2025-03-10 14:22:05', '0x14C0', '0x140000000',
-   '[{"nome":".text","tamanhoVirtual":31208,"tamanhoNoArquivo":31232,"permissoes":"R-X"},{"nome":".data","tamanhoVirtual":512,"tamanhoNoArquivo":512,"permissoes":"RW-"},{"nome":".rdata","tamanhoVirtual":9840,"tamanhoNoArquivo":10240,"permissoes":"R--"}]');
+      '[{"name":".text","virtualSize":31208,"rawSize":31232,"permissions":"R-X"},{"name":".data","virtualSize":512,"rawSize":512,"permissions":"RW-"},{"name":".rdata","virtualSize":9840,"rawSize":10240,"permissions":"R--"}]');

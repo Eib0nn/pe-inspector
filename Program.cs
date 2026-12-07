@@ -5,4 +5,6 @@ Banco.Inicializar();
 
 app.MapGet("/", () => "to funcionando");
 
+AnalysisRoutes.Register(app);
+
 app.Run();
