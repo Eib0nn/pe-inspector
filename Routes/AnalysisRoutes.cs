@@ -15,6 +15,7 @@ public static class AnalysisRoutes
         app.MapGet("/api/analyses/{id:int}", GetById);
         app.MapPost("/api/analyses", Upload);
         app.MapPatch("/api/analyses/{id:int}", Update);
+        app.MapDelete("/api/analyses/{id:int}", Delete);
 
     }
 
@@ -171,6 +172,25 @@ public static class AnalysisRoutes
         command.ExecuteNonQuery();
 
         return Results.Ok(FindById(connection, id));
+    }
+
+    // DELETE /api/analyses/5 apaga e responde 204 No Content (sucesso, sem corpo)
+    static IResult Delete(int id, HttpContext context)
+    {
+        int userId = Auth.CurrentUserId(context);
+        if (userId == 0) return ApiResponses.Error(401, "faça login para continuar");
+
+        using var connection = Banco.AbrirConexao();
+        int ownerId = GetOwnerId(connection, id);
+        if (ownerId == -1) return ApiResponses.Error(404, "análise não encontrada");
+        if (ownerId != userId) return ApiResponses.Error(403, "esta análise pertence a outro usuário");
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM analises WHERE id = @id";
+        command.Parameters.AddWithValue("@id", id);
+        command.ExecuteNonQuery();
+
+        return Results.NoContent();
     }
 
     // retorna o id do dono da análise, ou -1 se ela não existe
