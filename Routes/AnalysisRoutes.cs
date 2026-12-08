@@ -14,6 +14,7 @@ public static class AnalysisRoutes
         app.MapGet("/api/analyses", List);
         app.MapGet("/api/analyses/{id:int}", GetById);
         app.MapPost("/api/analyses", Upload);
+        app.MapPatch("/api/analyses/{id:int}", Update);
 
     }
 
@@ -136,6 +137,51 @@ public static class AnalysisRoutes
         // se der certo retorna 201 e a localizacao
         var created = FindById(connection, newId);
         return Results.Created($"/api/analyses/{newId}", created);
+    }
+
+    // O ASP.NET converte o JSON do corpo para AnalysisUpdate sozinho.
+    static IResult Update(int id, AnalysisUpdate data, HttpContext context)
+    {
+        int userId = Auth.CurrentUserId(context);
+        if (userId == 0) return ApiResponses.Error(401, "faça login para continuar");
+
+        // validacao
+        if (data.Nickname == null && data.Notes == null)
+            return ApiResponses.Error(400, "envie pelo menos um campo: nickname ou notes");
+        if (data.Nickname != null && (data.Nickname.Trim() == "" || data.Nickname.Length > 100))
+            return ApiResponses.Error(400, "o apelido deve ter entre 1 e 100 caracteres");
+        if (data.Notes != null && data.Notes.Length > 2000)
+            return ApiResponses.Error(400, "as notas devem ter no máximo 2000 caracteres");
+
+        using var connection = Banco.AbrirConexao();
+        int ownerId = GetOwnerId(connection, id);
+        if (ownerId == -1) return ApiResponses.Error(404, "análise não encontrada");
+        if (ownerId != userId) return ApiResponses.Error(403, "esta análise pertence a outro usuário");
+
+        // faz update; se veio null, mantém o valor atual
+        using var command = connection.CreateCommand();
+        command.CommandText = @"
+            UPDATE analises
+               SET apelido = COALESCE(@nickname, apelido),
+                   notas   = COALESCE(@notes, notas)
+             WHERE id = @id";
+        command.Parameters.AddWithValue("@nickname", (object?)data.Nickname?.Trim() ?? DBNull.Value);
+        command.Parameters.AddWithValue("@notes", (object?)data.Notes ?? DBNull.Value);
+        command.Parameters.AddWithValue("@id", id);
+        command.ExecuteNonQuery();
+
+        return Results.Ok(FindById(connection, id));
+    }
+
+    // retorna o id do dono da análise, ou -1 se ela não existe
+    static int GetOwnerId(SqliteConnection connection, int id)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT usuario_id FROM analises WHERE id = @id";
+        command.Parameters.AddWithValue("@id", id);
+        object? result = command.ExecuteScalar();
+        if (result == null) return -1;
+        return Convert.ToInt32(result);
     }
 
     // acha uma analise pelo id (usado depois de criar ou alterar)
