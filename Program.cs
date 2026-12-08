@@ -29,7 +29,7 @@ app.UseExceptionHandler(errorApp =>
 Banco.Inicializar();
 
 app.MapGet("/", () => "to funcionando");
-
+AuthRoutes.Register(app);
 AnalysisRoutes.Register(app);
 
 app.Run();
