@@ -26,6 +26,7 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
+app.UseHttpsRedirection(); // redirect de http pra https
 Banco.Inicializar();
 
 app.MapGet("/", () => "to funcionando");
