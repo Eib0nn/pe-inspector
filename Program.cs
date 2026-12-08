@@ -29,7 +29,9 @@ app.UseExceptionHandler(errorApp =>
 app.UseHttpsRedirection(); // redirect de http pra https
 Banco.Inicializar();
 
-app.MapGet("/", () => "to funcionando");
+// UseDefaultFiles procura por padrao wwwroot (ASP.NET default)
+app.UseDefaultFiles();
+app.UseStaticFiles();
 AuthRoutes.Register(app);
 AnalysisRoutes.Register(app);
 
