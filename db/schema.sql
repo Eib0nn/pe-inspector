@@ -24,3 +24,10 @@ CREATE TABLE IF NOT EXISTS analises (
     criado_em       TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (usuario_id, sha256)              -- se for o mesmo arquivo 2x == 409
 );
+
+-- cada login cria um token aleatório, que vai para o cookie do navegador
+CREATE TABLE IF NOT EXISTS sessoes (
+    token      TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    criado_em  TEXT NOT NULL DEFAULT (datetime('now'))
+);
